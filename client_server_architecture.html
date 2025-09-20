@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronic Care AI - Client-Server Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: auto;
+            color: #333;
+        }
+
+        .container {
+            padding: 20px;
+            min-width: 1400px;
+        }
+
+        .title {
+            text-align: center;
+            color: white;
+            font-size: 2.8rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .architecture-container {
+            display: grid;
+            grid-template-columns: 1fr 200px 1fr;
+            gap: 40px;
+            align-items: start;
+            margin-bottom: 40px;
+        }
+
+        .client-side, .server-side {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-height: 600px;
+        }
+
+        .side-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 15px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .client-title {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .server-title {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .component-group {
+            margin-bottom: 30px;
+        }
+
+        .group-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .component {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .component:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .component-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .component-desc {
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .component-tech {
+            font-size: 0.8rem;
+            color: #999;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        /* Communication Arrow Container */
+        .communication {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            position: relative;
+        }
+
+        .arrow-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            height: 400px;
+            justify-content: space-around;
+        }
+
+        .request-arrow, .response-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .arrow {
+            width: 120px;
+            height: 40px;
+            position: relative;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .request-arrow .arrow {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+        }
+
+        .response-arrow .arrow {
+            background: linear-gradient(90deg, #00b894, #00cec9);
+        }
+
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+        }
+
+        .request-arrow .arrow::after {
+            border-left: 15px solid #ee5a24;
+        }
+
+        .response-arrow .arrow {
+            transform: rotate(180deg);
+        }
+
+        .response-arrow .arrow::after {
+            border-left: 15px solid #00cec9;
+            right: auto;
+            left: -10px;
+        }
+
+        .arrow-label {
+            margin: 10px 0;
+            text-align: center;
+            color: white;
+            font-size: 0.8rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Protocol Details */
+        .protocol-details {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .protocol-title {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .protocol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .protocol-item {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .protocol-item-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .protocol-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .code-example {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+
+        .highlight {
+            color: #68d391;
+        }
+
+        .comment {
+            color: #a0aec0;
+            font-style: italic;
+        }
+
+        /* Data Flow Visualization */
+        .data-flow {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .flow-title {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .flow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .flow-step {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 180px;
+            position: relative;
+            flex: 1;
+            max-width: 220px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .flow-step::after {
+            content: '→';
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .flow-step:last-child::after {
+            content: '';
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 10px;
+        }
+
+        .step-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 3% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .modal-section {
+            margin-bottom: 25px;
+        }
+
+        .modal-section-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        /* Animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .request-arrow .arrow {
+            animation: pulse 2s infinite;
+        }
+
+        .response-arrow .arrow {
+            animation: pulse 2s infinite 1s;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .architecture-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .communication {
+                height: auto;
+                margin: 20px 0;
+            }
+            
+            .arrow-container {
+                flex-direction: row;
+                height: auto;
+                gap: 30px;
+            }
+            
+            .flow-steps {
+                flex-direction: column;
+            }
+            
+            .flow-step::after {
+                content: '↓';
+                right: 50%;
+                top: 100%;
+                transform: translateX(50%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🌐 Chronic Care AI - Client-Server Architecture</h1>
+
+        <div class="architecture-container">
+            <!-- Client Side -->
+            <div class="client-side">
+                <div class="side-title client-title">📱 CLIENT SIDE</div>
+                
+                <div class="component-group">
+                    <div class="group-title">User Interface Layer</div>
+                    <div class="component" data-component="browser">
+                        <div class="component-name">🌐 Web Browser</div>
+                        <div class="component-desc">Chrome, Firefox, Safari, Edge - renders HTML/CSS/JS</div>
+                        <div class="component-tech">HTML5, CSS3, JavaScript</div>
+                    </div>
+                    <div class="component" data-component="responsive">
+                        <div class="component-name">📱 Responsive Design</div>
+                        <div class="component-desc">Bootstrap 5 framework for mobile-first design</div>
+                        <div class="component-tech">Bootstrap 5, CSS Grid, Flexbox</div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="group-title">Frontend Technologies</div>
+                    <div class="component" data-component="html-templates">
+                        <div class="component-name">📄 HTML Templates</div>
+                        <div class="component-desc">Django templates with modern glassmorphism design</div>
+                        <div class="component-tech">Django Template Language</div>
+                    </div>
+                    <div class="component" data-component="javascript">
+                        <div class="component-name">⚡ JavaScript</div>
+                        <div class="component-desc">AJAX requests, form validation, interactive UI</div>
+                        <div class="component-tech">Vanilla JS, AJAX, DOM Manipulation</div>
+                    </div>
+                    <div class="component" data-component="css">
+                        <div class="component-name">🎨 CSS Styling</div>
+                        <div class="component-desc">Modern animations and glassmorphism effects</div>
+                        <div class="component-tech">CSS3, Animations, AOS Library</div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="group-title">User Interactions</div>
+                    <div class="component" data-component="forms">
+                        <div class="component-name">📝 Forms & Input</div>
+                        <div class="component-desc">Login, registration, predictions, appointments</div>
+                        <div class="component-tech">HTML Forms, Validation</div>
+                    </div>
+                    <div class="component" data-component="navigation">
+                        <div class="component-name">🧭 Navigation</div>
+                        <div class="component-desc">Sidebar navigation with role-based menus</div>
+                        <div class="component-tech">Dynamic Menu Generation</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Communication Layer -->
+            <div class="communication">
+                <div class="arrow-container">
+                    <div class="request-arrow">
+                        <div class="arrow">REQUEST</div>
+                        <div class="arrow-label">HTTP/HTTPS<br>POST, GET</div>
+                    </div>
+                    
+                    <div class="response-arrow">
+                        <div class="arrow">RESPONSE</div>
+                        <div class="arrow-label">HTML, JSON<br>Status Codes</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Server Side -->
+            <div class="server-side">
+                <div class="side-title server-title">🖥️ SERVER SIDE</div>
+                
+                <div class="component-group">
+                    <div class="group-title">Web Server Layer</div>
+                    <div class="component" data-component="django">
+                        <div class="component-name">🐍 Django Framework</div>
+                        <div class="component-desc">Python web framework handling HTTP requests</div>
+                        <div class="component-tech">Django 5.1.2, Python</div>
+                    </div>
+                    <div class="component" data-component="wsgi">
+                        <div class="component-name">🔗 WSGI Interface</div>
+                        <div class="component-desc">Web Server Gateway Interface for deployment</div>
+                        <div class="component-tech">Gunicorn, uWSGI</div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="group-title">Application Layer</div>
+                    <div class="component" data-component="views">
+                        <div class="component-name">⚙️ Django Views</div>
+                        <div class="component-desc">Business logic for all medical services</div>
+                        <div class="component-tech">Function-based Views</div>
+                    </div>
+                    <div class="component" data-component="models">
+                        <div class="component-name">📊 Django Models</div>
+                        <div class="component-desc">ORM for database operations</div>
+                        <div class="component-tech">Django ORM, Model Classes</div>
+                    </div>
+                    <div class="component" data-component="urls">
+                        <div class="component-name">🛣️ URL Routing</div>
+                        <div class="component-desc">Maps URLs to appropriate view functions</div>
+                        <div class="component-tech">Django URL Dispatcher</div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="group-title">AI/ML Services</div>
+                    <div class="component" data-component="ml-engine">
+                        <div class="component-name">🤖 ML Prediction Engine</div>
+                        <div class="component-desc">Disease prediction using trained models</div>
+                        <div class="component-tech">scikit-learn, joblib</div>
+                    </div>
+                    <div class="component" data-component="chatbot">
+                        <div class="component-name">💬 AI Chatbot</div>
+                        <div class="component-desc">Natural language processing for medical queries</div>
+                        <div class="component-tech">Hugging Face, FAISS</div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="group-title">Data Layer</div>
+                    <div class="component" data-component="database">
+                        <div class="component-name">🗄️ SQLite Database</div>
+                        <div class="component-desc">Stores user data, predictions, appointments</div>
+                        <div class="component-tech">SQLite, SQL</div>
+                    </div>
+                    <div class="component" data-component="static-files">
+                        <div class="component-name">📁 Static Files</div>
+                        <div class="component-desc">CSS, JS, images, ML models</div>
+                        <div class="component-tech">File System Storage</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Protocol Details -->
+        <div class="protocol-details">
+            <div class="protocol-title">🔗 Communication Protocols & Data Flow</div>
+            <div class="protocol-grid">
+                <div class="protocol-item">
+                    <div class="protocol-item-title">HTTP/HTTPS Protocol</div>
+                    <div class="protocol-content">
+                        <p>Secure communication between client and server using:</p>
+                        <div class="code-example">
+<span class="comment"># Request Methods</span>
+<span class="highlight">GET</span>  /appointments/my/     <span class="comment"># Fetch appointments</span>
+<span class="highlight">POST</span> /predict/heart/      <span class="comment"># Submit prediction form</span>
+<span class="highlight">POST</span> /chatbot/ask/        <span class="comment"># Send chat message</span>
+
+<span class="comment"># Response Status Codes</span>
+<span class="highlight">200</span> OK                   <span class="comment"># Success</span>
+<span class="highlight">302</span> Found               <span class="comment"># Redirect after login</span>
+<span class="highlight">404</span> Not Found           <span class="comment"># Page not exists</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="protocol-item">
+                    <div class="protocol-item-title">Request Headers</div>
+                    <div class="protocol-content">
+                        <p>Essential headers for Django communication:</p>
+                        <div class="code-example">
+<span class="highlight">Content-Type:</span> application/x-www-form-urlencoded
+<span class="highlight">X-CSRFToken:</span> [Django CSRF token]
+<span class="highlight">Cookie:</span> sessionid=abc123; csrftoken=def456
+<span class="highlight">User-Agent:</span> Mozilla/5.0 (Chrome/...)
+<span class="highlight">Accept:</span> text/html,application/json
+                        </div>
+                    </div>
+                </div>
+
+                <div class="protocol-item">
+                    <div class="protocol-item-title">Data Formats</div>
+                    <div class="protocol-content">
+                        <p>Different data formats exchanged:</p>
+                        <div class="code-example">
+<span class="comment"># Form Data (Patient Registration)</span>
+{
+  <span class="highlight">"first_name":</span> "John",
+  <span class="highlight">"email":</span> "john@email.com",
+  <span class="highlight">"phone_number":</span> "1234567890"
+}
+
+<span class="comment"># JSON Response (ML Prediction)</span>
+{
+  <span class="highlight">"prediction":</span> 1,
+  <span class="highlight">"confidence":</span> 0.85,
+  <span class="highlight">"disease_type":</span> "heart"
+}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="protocol-item">
+                    <div class="protocol-item-title">Session Management</div>
+                    <div class="protocol-content">
+                        <p>Django handles user sessions and authentication:</p>
+                        <div class="code-example">
+<span class="comment"># Session Cookie</span>
+sessionid=<span class="highlight">a1b2c3d4e5f6...</span>
+
+<span class="comment"># CSRF Protection</span>
+csrfmiddlewaretoken=<span class="highlight">xyz789...</span>
+
+<span class="comment"># User Authentication</span>
+request.user.is_authenticated → <span class="highlight">True/False</span>
+request.user.is_superuser → <span class="highlight">Doctor/Patient</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow Steps -->
+        <div class="data-flow">
+            <div class="flow-title">📊 Complete Request-Response Cycle</div>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">User Action</div>
+                    <div class="step-desc">User clicks button, submits form, or navigates</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">HTTP Request</div>
+                    <div class="step-desc">Browser sends GET/POST request to Django server</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">URL Routing</div>
+                    <div class="step-desc">Django URL dispatcher matches pattern to view</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">View Processing</div>
+                    <div class="step-desc">Business logic, database queries, ML predictions</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Template Rendering</div>
+                    <div class="step-desc">Django generates HTML with context data</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">6</div>
+                    <div class="step-title">HTTP Response</div>
+                    <div class="step-desc">Server sends HTML/JSON back to browser</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-number">7</div>
+                    <div class="step-title">Page Update</div>
+                    <div class="step-desc">Browser renders new content to user</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="componentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Component details
+        const componentDetails = {
+            'browser': {
+                title: 'Web Browser - Client Runtime Environment',
+                sections: [
+                    {
+                        title: 'Browser Capabilities',
+                        content: `
+                            <ul>
+                                <li><strong>HTML Rendering:</strong> Parses and displays Django templates</li>
+                                <li><strong>CSS Processing:</strong> Applies Bootstrap and custom styles</li>
+                                <li><strong>JavaScript Execution:</strong> Handles AJAX requests and form validation</li>
+                                <li><strong>HTTP Communication:</strong> Sends requests to Django server</li>
+                                <li><strong>Session Management:</strong> Stores cookies and session data</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: 'Supported Features',
+                        content: `
+                            <div class="code-example">
+// Modern browser features used
+- WebRTC for real-time communication
+- Local Storage for client-side data
+- Service Workers for offline functionality
+- WebGL for advanced visualizations
+- Geolocation API for location services</div>
+                        `
+                    }
+                ]
+            },
+            'django': {
+                title: 'Django Framework - Server Core',
+                sections: [
+                    {
+                        title: 'Django Architecture',
+                        content: `
+                            <p>Django follows the Model-View-Template (MVT) pattern:</p>
+                            <div class="code-example">
+# Django Project Structure
+clinic/
+├── settings.py     # Configuration
+├── urls.py        # Main URL routing
+├── wsgi.py        # WSGI deployment
+├── admission/     # Authentication app
+├── appointments/  # Booking system
+├── predictor/     # ML predictions
+├── chatbot/       # AI conversations
+└── medical_store/ # Medicine sales</div>
+                        `
+                    },
+                    {
+                        title: 'Request Processing',
+                        content: `
+                            <div class="code-example">
+# Django Request Cycle
+1. WSGI receives HTTP request
+2. Middleware processes request
+3. URL dispatcher routes to view
+4. View executes business logic
+5. Model queries database
+6. Template renders HTML
+7. Middleware processes response
+8. WSGI sends HTTP response</div>
+                        `
+                    }
+                ]
+            },
+            'ml-engine': {
+                title: 'Machine Learning Prediction Engine',
+                sections: [
+                    {
+                        title: 'Supported Disease Predictions',
+                        content: `
+                            <ul>
+                                <li><strong>Heart Disease:</strong> Cardiovascular risk assessment</li>
+                                <li><strong>Diabetes:</strong> Blood sugar level predictions</li>
+                                <li><strong>Hypertension:</strong> Blood pressure risk analysis</li>
+                                <li><strong>Kidney Disease:</strong> Chronic kidney disease detection</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: 'ML Pipeline',
+                        content: `
+                            <div class="code-example">
+# Prediction Process
+1. User submits medical form data
+2. Django view receives POST request
+3. Data preprocessing and validation
+4. Load trained ML model (Random Forest)
+5. Generate prediction with confidence score
+6. Save result to PredictionHistory
+7. Return prediction to user with recommendations</div>
+                        `
+                    }
+                ]
+            },
+            'chatbot': {
+                title: 'AI Chatbot System',
+                sections: [
+                    {
+                        title: 'Knowledge Base',
+                        content: `
+                            <ul>
+                                <li><strong>Medical Knowledge:</strong> Disease information, symptoms, treatments</li>
+                                <li><strong>Hospital Information:</strong> Services, departments, procedures</li>
+                                <li><strong>Project Context:</strong> System capabilities and features</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: 'AI Processing',
+                        content: `
+                            <div class="code-example">
+# Chatbot Flow
+1. User sends message via AJAX
+2. Django processes natural language
+3. FAISS vector search for relevant context
+4. Hugging Face model generates response
+5. AI agent performs actions if needed
+6. Return contextual medical advice</div>
+                        `
+                    }
+                ]
+            },
+            'database': {
+                title: 'SQLite Database Storage',
+                sections: [
+                    {
+                        title: 'Database Schema',
+                        content: `
+                            <div class="code-example">
+# Key Database Tables
+├── auth_user                    # Django users
+├── admission_student           # Patient profiles  
+├── appointments_appointment    # Medical appointments
+├── predictor_predictionhistory # ML prediction results
+├── medical_store_medicine      # Drug inventory
+├── messaging_privatemessage    # Doctor-patient communication
+└── chatbot_conversation        # AI chat history</div>
+                        `
+                    },
+                    {
+                        title: 'Data Relationships',
+                        content: `
+                            <div class="code-example">
+# Foreign Key Relationships
+User (1) ←→ (1) Student
+User (1) ←→ (*) Appointment
+User (1) ←→ (*) PredictionHistory
+Doctor (1) ←→ (*) Patient (DoctorPatientRelationship)
+Medicine (1) ←→ (*) CartItem</div>
+                        `
+                    }
+                ]
+            },
+            'forms': {
+                title: 'Forms & User Input',
+                sections: [
+                    {
+                        title: 'Form Types',
+                        content: `
+                            <ul>
+                                <li><strong>Login Form:</strong> User authentication</li>
+                                <li><strong>Registration Form:</strong> Patient account creation</li>
+                                <li><strong>Prediction Forms:</strong> Medical data input for ML models</li>
+                                <li><strong>Appointment Form:</strong> Schedule doctor visits</li>
+                                <li><strong>Chat Form:</strong> AI chatbot interactions</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: 'Form Processing',
+                        content: `
+                            <div class="code-example">
+# Form Validation Process
+1. Client-side validation (JavaScript)
+2. CSRF token verification
+3. Django form validation
+4. Data sanitization
+5. Business logic validation
+6. Database storage
+7. Success/error response</div>
+                        `
+                    }
+                ]
+            },
+            'views': {
+                title: 'Django Views - Business Logic',
+                sections: [
+                    {
+                        title: 'View Categories',
+                        content: `
+                            <ul>
+                                <li><strong>Authentication Views:</strong> Login, logout, registration</li>
+                                <li><strong>Dashboard Views:</strong> Patient and doctor dashboards</li>
+                                <li><strong>Prediction Views:</strong> ML model integration</li>
+                                <li><strong>Appointment Views:</strong> Booking and management</li>
+                                <li><strong>Chatbot Views:</strong> AI conversation handling</li>
+                            </ul>
+                        `
+                    },
+                    {
+                        title: 'View Processing Pattern',
+                        content: `
+                            <div class="code-example">
+def view_function(request):
+    # 1. Authentication check
+    if not request.user.is_authenticated:
+        return redirect('login')
+    
+    # 2. Process GET/POST data
+    if request.method == 'POST':
+        form = SomeForm(request.POST)
+        if form.is_valid():
+            # 3. Business logic
+            # 4. Database operations
+            # 5. Redirect or render
+    
+    # 6. Context preparation
+    context = {'data': some_data}
+    return render(request, 'template.html', context)</div>
+                        `
+                    }
+                ]
+            }
+        };
+
+        // Modal functionality
+        const modal = document.getElementById('componentModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeBtn = document.querySelector('.close');
+
+        document.querySelectorAll('.component').forEach(component => {
+            component.addEventListener('click', function() {
+                const componentKey = this.dataset.component;
+                const details = componentDetails[componentKey];
+                
+                if (details) {
+                    let content = `<div class="modal-title">${details.title}</div>`;
+                    details.sections.forEach(section => {
+                        content += `
+                            <div class="modal-section">
+                                <div class="modal-section-title">${section.title}</div>
+                                <div>${section.content}</div>
+                            </div>
+                        `;
+                    });
+                    modalContent.innerHTML = content;
+                    modal.style.display = 'block';
+                }
+            });
+        });
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Add loading animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const components = document.querySelectorAll('.component');
+            components.forEach((component, index) => {
+                component.style.opacity = '0';
+                component.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    component.style.transition = 'all 0.5s ease';
+                    component.style.opacity = '1';
+                    component.style.transform = 'translateY(0)';
+                }, index * 50);
+            });
+        });
+    </script>
+</body>
+</html>
